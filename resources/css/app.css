@@ -1,9 +1,121 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../js/**/*.tsx';
+@source '../views/**/*.blade.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
+    button {
+        cursor: pointer;
+    }
+}
+
+/* Every Brand page uses these variables. Owners change them in the admin panel. */
+[data-brand] {
+    --page: #ffffff;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --line: #d6d3d1;
+    --accent: #1c1917;
+    --accent-ink: #ffffff;
+}
+
+/* Text written in the editor, on Brand pages and in the editor itself. */
+.rich-text {
+    font-size: 1.125rem;
+    line-height: 1.7;
+
+    > * + * {
+        margin-top: 1em;
+    }
+
+    h2,
+    h3,
+    h4 {
+        margin-top: 1.6em;
+        font-weight: 600;
+        line-height: 1.25;
+        text-wrap: balance;
+    }
+
+    h2 {
+        font-size: 1.75rem;
+    }
+
+    h3 {
+        font-size: 1.375rem;
+    }
+
+    a {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    ul,
+    ol {
+        padding-left: 1.5rem;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    blockquote {
+        border: 1px solid var(--line, #d6d3d1);
+        padding: 1rem 1.25rem;
+    }
+
+    pre {
+        overflow-x: auto;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    th,
+    td {
+        border: 1px solid var(--line, #d6d3d1);
+        padding: 0.4rem 0.7rem;
+        text-align: left;
+    }
+
+    hr {
+        border-color: var(--line, #d6d3d1);
+    }
+
+    img {
+        height: auto;
+        max-width: 100%;
+    }
+}
+
+.embed iframe {
+    width: 100%;
+    border: 0;
+    aspect-ratio: 16 / 9;
+}
+
+.embed-tall iframe {
+    max-width: 24rem;
+    aspect-ratio: 9 / 16;
+}
+
+.embed-audio iframe {
+    height: 10rem;
+    aspect-ratio: auto;
 }

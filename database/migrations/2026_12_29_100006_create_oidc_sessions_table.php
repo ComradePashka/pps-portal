@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Mindtwo\LaravelIdentity\Session\OidcSession;
+
+return new class extends Migration
+{
+    public function getConnection(): ?string
+    {
+        return new OidcSession()->getConnectionName();
+    }
+
+    public function up(): void
+    {
+        $schema = Schema::connection($this->getConnection());
+
+        if ($schema->hasTable('oidc_sessions')) {
+            return;
+        }
+
+        $schema->create('oidc_sessions', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->string('user_id')->index();
+            $table->uuid('client_id')->index();
+            $table->string('laravel_session_id', 40)->index();
+            // Original authentication time, replayed into the auth_time claim of
+            // id_tokens reissued on refresh (Core 1.0 §12.2).
+            $table->timestamp('auth_time')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('last_seen_at')->useCurrent();
+            $table->timestamp('revoked_at')->nullable()->index();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::connection($this->getConnection())->dropIfExists('oidc_sessions');
+    }
+};

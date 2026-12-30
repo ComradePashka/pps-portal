@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Laravel\Passport\Passport;
+
+return new class extends Migration
+{
+    public function getConnection(): ?string
+    {
+        return Passport::client()->getConnectionName();
+    }
+
+    public function up(): void
+    {
+        $schema = Schema::connection($this->getConnection());
+        $tableName = Passport::client()->getTable();
+
+        if (! $schema->hasTable($tableName)) {
+            throw new RuntimeException(
+                "The {$tableName} table does not exist. Run `php artisan passport:install` before this migration.",
+            );
+        }
+
+        $schema->table($tableName, function (Blueprint $table) use ($schema, $tableName): void {
+            if (! $schema->hasColumn($tableName, 'frontchannel_logout_uri')) {
+                $table->string('frontchannel_logout_uri', 2048)->nullable()->after('redirect_uris');
+            }
+
+            if (! $schema->hasColumn($tableName, 'frontchannel_logout_session_required')) {
+                $table->boolean('frontchannel_logout_session_required')->default(false)->after('frontchannel_logout_uri');
+            }
+
+            if (! $schema->hasColumn($tableName, 'post_logout_redirect_uris')) {
+                $table->json('post_logout_redirect_uris')->nullable()->after('frontchannel_logout_session_required');
+            }
+
+            if (! $schema->hasColumn($tableName, 'id_token_signed_response_alg')) {
+                $table->string('id_token_signed_response_alg', 10)->nullable()->after('post_logout_redirect_uris');
+            }
+
+            if (! $schema->hasColumn($tableName, 'subject_type')) {
+                $table->string('subject_type', 10)->nullable()->after('id_token_signed_response_alg');
+            }
+
+            if (! $schema->hasColumn($tableName, 'sector_identifier_uri')) {
+                $table->string('sector_identifier_uri', 2048)->nullable()->after('subject_type');
+            }
+
+            if (! $schema->hasColumn($tableName, 'id_token_lifetime')) {
+                $table->unsignedInteger('id_token_lifetime')->nullable()->after('sector_identifier_uri');
+            }
+
+            if (! $schema->hasColumn($tableName, 'first_party')) {
+                $table->boolean('first_party')->default(false)->after('id_token_lifetime');
+            }
+
+            if (! $schema->hasColumn($tableName, 'default_max_age')) {
+                $table->unsignedInteger('default_max_age')->nullable()->after('first_party');
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        $schema = Schema::connection($this->getConnection());
+        $tableName = Passport::client()->getTable();
+
+        if (! $schema->hasTable($tableName)) {
+            return;
+        }
+
+        $schema->table($tableName, function (Blueprint $table) use ($schema, $tableName): void {
+            $columns = [
+                'frontchannel_logout_uri',
+                'frontchannel_logout_session_required',
+                'post_logout_redirect_uris',
+                'id_token_signed_response_alg',
+                'subject_type',
+                'sector_identifier_uri',
+                'id_token_lifetime',
+                'first_party',
+                'default_max_age',
+            ];
+
+            foreach ($columns as $column) {
+                if ($schema->hasColumn($tableName, $column)) {
+                    $table->dropColumn($column);
+                }
+            }
+        });
+    }
+};
