@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\RegisterBrandDomain;
+use App\Actions\CreateBrand;
 use App\Enums\OrganizationRole;
 use App\Models\Organization;
 use App\Models\User;
@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 #[Description('Create a Brand in an owner\'s workspace, creating the workspace if needed')]
 class CreateBrandCommand extends Command
 {
-    public function handle(RegisterBrandDomain $registerDomain): int
+    public function handle(CreateBrand $createBrand): int
     {
         $owner = User::query()->whereNotNull('email_verified_at')->firstWhere('email', Str::lower((string) $this->option('owner')));
 
@@ -26,7 +26,7 @@ class CreateBrandCommand extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($owner, $registerDomain): void {
+        DB::transaction(function () use ($owner, $createBrand): void {
             $organization = Organization::query()->firstOrCreate(
                 ['slug' => Str::slug($this->option('organization'))],
                 ['name' => $this->option('organization')],
@@ -38,8 +38,7 @@ class CreateBrandCommand extends Command
 
             abort_unless($organization->isOwnedBy($owner), 403, 'This user does not own that workspace.');
 
-            $brand = $organization->brands()->create(['name' => $this->argument('name'), 'slug' => Str::slug($this->argument('name'))]);
-            $registerDomain->handle($brand, $this->argument('host'), primary: true);
+            $createBrand->handle($organization, ['name' => $this->argument('name')], $this->argument('host'));
         });
 
         $this->components->info('Brand created.');

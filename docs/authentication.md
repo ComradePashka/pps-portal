@@ -28,7 +28,90 @@ Email with password works now. Facebook, Apple, Microsoft and GitHub are impleme
 - GitHub and Apple can prove that an email is verified. Accounts from Facebook and Microsoft must verify it with us.
 - Resetting the password of an unverified account removes its linked providers. This stops someone from preparing an account in another person's name.
 
-**Instagram is not offered as a sign-in method.** Meta [shut down the Basic Display API in December 2024](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api). The remaining [API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login) is for professional accounts. Publishing to Instagram uses separate tokens; see [architecture](architecture.md#social-publishing). Facebook sign-in is the alternative.
+**Instagram is used for publishing, not for sign-in.** These are two separate things: a visitor signs in with Facebook, while a Brand posts to its own Instagram account with a token saved in the admin panel. Meta [shut down the Basic Display API in December 2024](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api). The remaining [API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login) is for professional accounts. Publishing to Instagram uses separate tokens; see [architecture](architecture.md#social-publishing). Facebook sign-in is the alternative.
+
+## Setting up providers
+
+There are two kinds of keys. They can come from the same Meta app, but the application never mixes them.
+
+| | Sign-in | Publishing |
+|---|---|---|
+| Who uses it | any visitor | one Brand |
+| Where it is kept | `.env`, read by `config/services.php` | encrypted in the database, entered under Accounts in the admin panel |
+| Networks | Facebook, GitHub, Microsoft, Apple | Facebook Page, Instagram, Telegram |
+
+A new Instagram account therefore needs no change in `config/services.php`. After changing `.env` in production, run `artisan config:cache`.
+
+The return address is always `{APP_URL}/auth/social/{provider}/callback`. It must match exactly, including `https`.
+
+### GitHub
+
+1. Open Settings, Developer settings, OAuth Apps, [New OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app).
+2. Enter `APP_URL` as the homepage and the return address as the callback.
+3. Generate a client secret. Put both values in `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+### Facebook sign-in
+
+1. In the [app dashboard](https://developers.facebook.com/apps/), create an app and add the use case for signing in with Facebook. Add the `email` permission to it.
+2. Add the return address under the login settings, as a valid OAuth redirect URI.
+3. Copy the App ID and App Secret from the basic settings to `FACEBOOK_CLIENT_ID` and `FACEBOOK_CLIENT_SECRET`.
+4. In production, switch the app to Live. Until then only people with a role in the app can sign in.
+
+Facebook may refuse the local address `http://portal.localhost` with "HTTPS is required for all redirect URLs". Meta [allows plain `http` only for localhost addresses, in development mode](https://developers.facebook.com/blog/post/2018/06/08/enforce-https-facebook-login/). If "Enforce HTTPS" cannot be turned off in the login settings, set up Facebook sign-in on the public HTTPS address instead. Publishing to a Page does not use this address.
+
+### Microsoft
+
+1. New applications [must belong to a directory](https://learn.microsoft.com/en-us/answers/questions/1663127/question-regarding-notification-about-being-requir). If a personal account has none, create an Azure account first; that creates one.
+2. In the [Entra admin center](https://entra.microsoft.com), open App registrations, [New registration](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app).
+3. Choose any Entra directory plus personal Microsoft accounts. This matches `MICROSOFT_TENANT=common`, the default.
+4. Add the platform Web with the return address.
+5. Under Certificates & secrets, create a client secret and copy its value, not its ID. It lasts [at most 24 months](https://learn.microsoft.com/en-us/graph/auth-register-app-v2), so note the date.
+6. Put the Application (client) ID and the secret in `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`.
+
+### Apple
+
+Apple needs a paid Developer Program membership and a [real domain: no localhost and no IP address](https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple).
+
+1. Under Identifiers, create an App ID with the capability Sign in with Apple.
+2. Create a [Services ID](https://developer.apple.com/help/account/identifiers/register-a-services-id/) linked to it. Enter the portal's domain without `https://`, and the full return address.
+3. Under Keys, create a key for Sign in with Apple. The `.p8` file can be downloaded only once.
+4. Set `APPLE_CLIENT_ID` to the Services ID, not the App ID. Set `APPLE_TEAM_ID`, `APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY` to the contents of the `.p8` file.
+
+### Facebook Page and Instagram publishing
+
+1. Add the use case for managing a Page to the Meta app. You need full access to the Page and a role in the app.
+2. In the [Graph API Explorer](https://developers.facebook.com/tools/explorer/), create a user token with `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`. For Instagram add `instagram_basic` and [`instagram_content_publish`](https://developers.facebook.com/documentation/instagram-platform/content-publishing). If the Page belongs to a business portfolio, also add `business_management`.
+3. Extend it in the [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/). Otherwise everything made from it stops after about an hour.
+4. With the extended token, run `GET /me/accounts?fields=id,name,link,tasks,business,instagram_business_account`. It [lists every Page you can work on](https://developers.facebook.com/documentation/pages-api/manage-pages.md), not only those in one portfolio, so several results are normal. Choose yours by `link`; its `tasks` must include `CREATE_CONTENT`. An empty `business` means the Page is in no portfolio, or the token lacks `business_management`; publishing does not need a portfolio. Then run `GET /{page-id}?fields=name,access_token` and use that Page's `id` and `access_token`, not your own token.
+5. For Instagram, link the professional account to the Page and run `GET /{page-id}?fields=instagram_business_account`. Use the returned `id` with the same Page token.
+6. Save them under Accounts in the Brand's admin panel. Publishing needs a public HTTPS address, because Meta downloads the pictures from the site.
+
+### How Meta's model works
+
+- The **Graph API is not GraphQL**. It is an ordinary web API whose addresses follow objects: an object such as a Page is a *node*, its properties are *fields*, and its lists, such as posts, are *edges*. `GET /{page-id}?fields=name` reads a field, and `POST /{page-id}/feed` adds to an edge. See the [overview](https://developers.facebook.com/docs/graph-api/overview/).
+- The **app** is your program, the **business portfolio** is the owner of Pages and accounts, the **Page** is where posts appear, and an **Instagram professional account** is reached through its linked Page. Most setup problems are a missing link in this chain.
+- A **token** means "this app may do these things for this person or Page". A user token gives a list of Pages, and each Page has its own token, which is the one that posts.
+- **Permissions** are approved by the person. To use them for people without a role in your app, Meta also reviews the app.
+
+### Publishing to other providers
+
+| Provider | Blog or feed to post to |
+|---|---|
+| GitHub | No social feed. Releases suit game downloads, with [files under 2 GiB each](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases); GitHub Pages can host a static blog. |
+| Microsoft | None. LinkedIn belongs to Microsoft but has its own developer platform and would need its own adapter. |
+| Apple | None. |
+
+## Games and other installed apps
+
+A Unity game signs people in with the same portal account. An owner registers it under Organizations, in "Games and apps that sign in here". It gets a client ID but no secret, because anyone can read a secret from an installed program.
+
+1. Listen on `http://127.0.0.1:{free port}/callback`. Register the address without the port. On phones, register a private scheme such as `com.example.game:/callback`.
+2. Create random `state`, `nonce` and `code_verifier` values, and open the system browser at `{issuer}/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope=openid profile email`, `state`, `nonce`, `code_challenge` and `code_challenge_method=S256`. All are required.
+3. Check `state` in the answer. Post `grant_type=authorization_code`, `client_id`, `redirect_uri`, `code` and `code_verifier` to `{issuer}/oauth/token`.
+4. Verify the ID token with the keys from `{issuer}/.well-known/openid-configuration`, including `nonce`. Its `sub` is the player's permanent ID.
+5. The access token lasts 15 minutes and the refresh token one hour. Each refresh gives a new refresh token.
+
+Do not show the sign-in page inside the game; Google and others block that, and players cannot see whose page it is. The game server must check tokens itself and never trust a player ID sent by the game. A web build on a Brand site should use that site's own sign-in; this is not built yet.
 
 ## Library choice
 
@@ -57,4 +140,4 @@ We do not write protocol code ourselves. Figures are from December 2026.
 
 Automated tests cover sign-in, tampered and replayed responses, separation between sites, logout, and account linking. Sign-in and sign-out were also run over real HTTP on two local Brand domains.
 
-The founder has signed in with a real GitHub application. Not checked: the other three providers with real credentials, email delivery, and anything over HTTPS. Facebook and Apple require HTTPS, so they cannot be tried on the local addresses.
+The founder has used real GitHub and Facebook applications. A game's sign-in is covered by tests, but not yet tried from Unity. Not checked: Microsoft and Apple with real credentials, and email delivery. Apple cannot be tried on local addresses.

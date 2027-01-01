@@ -123,6 +123,28 @@ class Brand extends Model
         return $this->hasMany(PaymentMethod::class)->orderBy('id');
     }
 
+    /** @return HasMany<FundingGoal, $this> */
+    public function goals(): HasMany
+    {
+        return $this->hasMany(FundingGoal::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** @return HasMany<Donation, $this> */
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donation::class);
+    }
+
+    /**
+     * Applications that sign in through the portal, such as a game.
+     *
+     * @return HasMany<OAuthClient, $this>
+     */
+    public function apps(): HasMany
+    {
+        return $this->hasMany(OAuthClient::class)->orderBy('name');
+    }
+
     /** @return HasMany<DistributionChannel, $this> */
     public function channels(): HasMany
     {

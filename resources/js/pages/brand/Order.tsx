@@ -1,7 +1,8 @@
-import { Form } from '@inertiajs/react';
 import BrandLayout from '../../components/BrandLayout';
+import PaymentDetails from '../../components/PaymentDetails';
 import Time from '../../components/Time';
 import { price } from '../../money';
+import type { PaymentInfo } from '../../types';
 
 type Props = {
     order: {
@@ -15,7 +16,7 @@ type Props = {
         items: { name: string; price_cents: number; quantity: number }[];
         events: { label: string; date: string }[];
     };
-    payment: { label: string | null; instructions: string | null; online: boolean; inReview: boolean; until: string | null } | null;
+    payment: { method: PaymentInfo | null; inReview: boolean; until: string | null } | null;
 };
 
 export default function Order({ order, payment }: Props) {
@@ -29,14 +30,7 @@ export default function Order({ order, payment }: Props) {
                 {payment && (
                     <section className="mt-8 rounded-sm border border-(--accent) p-5">
                         <h2 className="text-xl font-semibold">{payment.inReview ? 'Your payment is being checked' : `Please pay ${price(order.total_cents)}`}</h2>
-                        {payment.label && <p className="mt-2">{payment.label}</p>}
-                        {payment.instructions && <p className="mt-2 whitespace-pre-line">{payment.instructions}</p>}
-                        {!payment.label && <p className="mt-2">We will contact you about payment.</p>}
-                        {payment.online && !payment.inReview && (
-                            <Form action={`/orders/${order.token}/pay`} method="post" className="mt-4">
-                                <button className="rounded-sm bg-(--accent) px-6 py-3 font-semibold text-(--accent-ink)">Pay now</button>
-                            </Form>
-                        )}
+                        {!payment.inReview && <PaymentDetails method={payment.method} payAction={`/orders/${order.token}/pay`} />}
                         {payment.until && !payment.inReview && <p className="mt-3 text-(--muted)">We hold your items until <Time value={payment.until} />.</p>}
                     </section>
                 )}

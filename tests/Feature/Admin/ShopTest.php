@@ -97,7 +97,7 @@ class ShopTest extends TestCase
         $order = $this->checkout([$pendant->id => 1], 3000, [...$values, 'address' => 'Main street 1']);
 
         $this->assertSame([3000, 450, OrderStatus::Pending, 0], [$order->total_cents, $order->shipping_cents, $order->status, $pendant->fresh()->stock]);
-        $this->assertSame('Account 123', $this->props("/orders/{$order->token}")['payment']['instructions']);
+        $this->assertSame('Account 123', $this->props("/orders/{$order->token}")['payment']['method']['instructions']);
         $this->get("http://super-ninja.localhost/orders/{$order->token}")->assertNotFound();
         $this->get(self::SITE."/orders/{$order->id}")->assertNotFound();
         $this->assertSame(ContactStage::Lead, Contact::query()->sole()->stage);
@@ -241,7 +241,7 @@ class ShopTest extends TestCase
         $this->assertStringNotContainsString('top-secret', $this->as($this->owner)->get(self::ADMIN.'/shop-settings')->assertOk()->getContent());
         $this->assertStringNotContainsString('top-secret', $method->getRawOriginal('credentials'));
 
-        $this->as($this->owner)->put(self::ADMIN."/payment-methods/{$method->id}", ['label' => 'PayPal 2', 'credentials' => ['client_id' => 'new', 'client_secret' => '', 'mode' => '']])->assertSessionHasNoErrors();
+        $this->as($this->owner)->post(self::ADMIN."/payment-methods/{$method->id}", ['label' => 'PayPal 2', 'credentials' => ['client_id' => 'new', 'client_secret' => '', 'mode' => '']])->assertSessionHasNoErrors();
         $this->assertSame(['client_id' => 'new', 'client_secret' => 'top-secret', 'mode' => 'sandbox'], $method->fresh()->credentials);
     }
 }

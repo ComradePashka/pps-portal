@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Brand;
 use App\Models\ArtistProfile;
 use App\Models\Brand;
 use App\Models\BrandMedia;
+use App\Models\FundingGoal;
 use App\Models\Gallery;
 use App\Models\Page;
 use App\Models\Product;
@@ -194,7 +195,7 @@ class SiteController extends BrandController
 
     public function robots(): HttpResponse
     {
-        return response("User-agent: *\nDisallow: /auth/\nDisallow: /cart\nDisallow: /orders/\nSitemap: {$this->brand()->primaryDomain()?->url('/sitemap.xml')}\n", 200, ['Content-Type' => 'text/plain']);
+        return response("User-agent: *\nDisallow: /auth/\nDisallow: /cart\nDisallow: /orders/\nDisallow: /donations/\nSitemap: {$this->brand()->primaryDomain()?->url('/sitemap.xml')}\n", 200, ['Content-Type' => 'text/plain']);
     }
 
     public function sitemap(): HttpResponse
@@ -203,6 +204,7 @@ class SiteController extends BrandController
         $pages = $brand->pages()->published()->with('parent')->get()->filter(fn (Page $page): bool => $page->isVisible());
         $services = $brand->services()->published()->get();
         $products = $brand->products()->published()->with('images.asset')->get();
+        $goals = $brand->goals()->open()->with('cover.asset')->get();
         $entries = [
             '/' => null,
             '/gallery' => null,
@@ -214,6 +216,9 @@ class SiteController extends BrandController
             ...$services->mapWithKeys(fn (Service $service): array => [$service->path() => $service->cover]),
             ...($products->isEmpty() ? [] : ['/shop' => null]),
             ...$products->mapWithKeys(fn (Product $product): array => [$product->path() => $product->images->first()]),
+            ...($goals->isEmpty() ? [] : ['/support' => null]),
+            ...$goals->mapWithKeys(fn (FundingGoal $goal): array => [$goal->path() => $goal->cover]),
+            ...($brand->donations()->listed()->exists() ? ['/supporters' => null] : []),
         ];
 
         $domain = $brand->primaryDomain();

@@ -18,6 +18,7 @@ use Laravel\Passport\HasApiTokens;
 /**
  * @property int $id
  * @property string $public_id The OIDC `sub`; never changes and is never reused.
+ * @property bool $is_superadmin Manages Organizations. Set only by `user:superadmin`, so no form can grant it.
  * @property int $session_epoch Incremented to end every session the user has.
  */
 #[Fillable(['name', 'email', 'password'])]
@@ -27,7 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
-    protected $attributes = ['session_epoch' => 0];
+    protected $attributes = ['session_epoch' => 0, 'is_superadmin' => false];
 
     protected static function booted(): void
     {
@@ -47,6 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'session_epoch' => 'integer',
+            'is_superadmin' => 'boolean',
         ];
     }
 

@@ -7,7 +7,7 @@ import type { Provider, SharedProps } from '../../types';
 type Project = { name: string; tagline: string | null; url: string };
 type Account = { email: string; verified: boolean; hasPassword: boolean; providers: (Provider & { connected: boolean })[] };
 
-export default function Home({ projects, workspaces, account }: { projects: Project[]; workspaces: { name: string; slug: string }[]; account: Account | null }) {
+export default function Home({ projects, workspaces, managesOrganizations, account }: { projects: Project[]; workspaces: { name: string; slug: string }[]; managesOrganizations: boolean; account: Account | null }) {
     const { user } = usePage<SharedProps>().props;
 
     return (
@@ -43,6 +43,11 @@ export default function Home({ projects, workspaces, account }: { projects: Proj
                                 <Link href={`/workspace/${slug}`}>{name} admin panel</Link>
                             </li>
                         ))}
+                        {managesOrganizations && (
+                            <li>
+                                <Link href="/organizations">Organizations, Brands and domains</Link>
+                            </li>
+                        )}
                         <li>
                             <Link href="/artist">Artist profile and contributions</Link>
                         </li>

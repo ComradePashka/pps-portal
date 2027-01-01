@@ -108,7 +108,7 @@ class ProductController extends AdminController
                 'sku' => $data['sku'] ?? $product->sku ?? Str::upper(Str::random(8)),
                 'description' => $this->text->clean($data['description'] ?? null),
                 'price_cents' => Money::cents($data['price']),
-                'category_id' => $this->category($brand, $data['category'] ?? null)?->id,
+                'category_id' => ProductCategory::named($brand, $data['category'] ?? null)?->id,
                 'is_published' => $request->boolean('is_published'),
             ])->save();
             $saved->images()->sync(collect($data['images'] ?? [])->values()->mapWithKeys(fn (int|string $id, int $position): array => [(int) $id => ['position' => $position]]));
@@ -116,13 +116,5 @@ class ProductController extends AdminController
 
             return $saved;
         });
-    }
-
-    /** Typing a new name creates the category. */
-    private function category(Brand $brand, ?string $name): ?ProductCategory
-    {
-        $name = Str::squish((string) $name);
-
-        return $name === '' ? null : $brand->categories()->firstOrCreate(['name' => $name], ['slug' => ProductCategory::freeSlug($brand, $name, 'category')]);
     }
 }

@@ -69,3 +69,9 @@ export type AdminProps = { workspace: { name: string; slug: string; url: string 
 export type PickedImage = { id: number; assetId: string; alt: string; thumbnail: string };
 
 export type Option = { value: string; label: string };
+
+export type PaymentInfo = { label: string; instructions: string | null; network: string | null; account: string | null; qr: string | null; online: boolean };
+
+export type Goal = { title: string; summary: string | null; target_cents: number; collected_cents: number; path: string; cover: string | null };
+
+export type Supporter = { name: string; message: string | null; goal: string; date: string };

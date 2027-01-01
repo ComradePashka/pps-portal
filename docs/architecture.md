@@ -46,6 +46,10 @@ erDiagram
     Brand ||--o{ Product : sells
     Order ||--o{ OrderItem : ""
     Order ||--o{ Payment : ""
+    Brand ||--o{ FundingGoal : "collects for"
+    FundingGoal ||--o{ Donation : ""
+    Donation ||--|| Payment : ""
+    Contact ||--o{ Donation : gives
     Brand ||--o{ DistributionChannel : "publishes to"
     DistributionChannel ||--o{ DistributionPost : ""
 ```
@@ -67,11 +71,12 @@ erDiagram
 | Form, Inquiry | Questions defined in the admin panel, and one set of answers. |
 | Contact | A person who wrote to or bought from one Brand. The same person at another Brand is a separate contact. |
 | Product, Order, Payment | The shop. Orders copy names and prices, so later product changes do not alter them. Amounts are whole US cents. |
+| FundingGoal, Donation | Something a Brand collects money for, and one contribution. Its amount and state are those of its payment. |
 | DistributionChannel, DistributionPost | A social account with its encrypted token, and one publication to it. |
 
 ## Permissions
 
-There are two fixed roles and no role editor.
+There are two fixed roles in a Brand and no role editor. Above them, a superadmin manages Organizations. This right is given only by `artisan user:superadmin`, never by a form.
 
 | | Organization owner | Contributor | Artist who left |
 |---|---|---|---|
@@ -82,6 +87,14 @@ There are two fixed roles and no role editor.
 | Edit a page assigned to them, and their own profile | yes | yes | profile only |
 | Galleries, forms, services, requests, contacts, shop, accounts, style | yes | no | no |
 | Reuse an artist's asset in another Brand | no | own work only | only where still a member |
+
+| | Superadmin | Organization owner |
+|---|---|---|
+| Create and delete Organizations | yes | no |
+| Manage owners, Brands, domains and apps | yes, everywhere | in their own Organizations |
+| See orders, contacts and content of a Brand | only as one of its owners | yes |
+
+Deleting asks for the name. A Brand with paid orders that are not finished cannot be deleted. An Organization must be empty first. A superadmin can make themselves an owner, so this is a boundary against accidents and not against abuse.
 
 The owner is the default manager of every Brand in the Organization. A separate manager role can be added to `BrandRole` later. Access is checked per Brand, so belonging to one Brand gives no access to another.
 
@@ -104,7 +117,15 @@ The owner is the default manager of every Brand in the Organization. A separate 
 
 An order goes from waiting for payment to paid, being prepared, sent and completed. It can also be cancelled or refunded. Stock is taken when the order is placed and returned when it is cancelled. Unpaid orders are cancelled after `SHOP_UNPAID_ORDER_HOURS`.
 
-Payment providers implement `PaymentGateway`. There are two: manual payment, which the owner confirms, and PayPal. PayPal payments are captured when the customer returns to the site; there is no webhook yet.
+Payment providers implement `PaymentGateway`. There are two: manual payment, which the owner confirms, and PayPal. Manual methods can show an account number or wallet address, a network and a QR code; BCEL, Binance, Solana, Telegram Wallet and Payoneer are starting values of this kind. PayPal payments are captured when the customer returns to the site; there is no webhook yet.
+
+## Crowdfunding
+
+`/support` lists the open goals of a Brand, and `/supporters` is its hall of fame. A donation counts when PayPal confirms it or the owner sees the money; the owner can correct the amount, because crypto and bank transfers rarely match exactly. A reached goal accepts no more money, and leaves the site when the owner marks it as done. Names and messages are shown only if the supporter agreed, and the owner can hide them. Amounts per person and email addresses are never shown.
+
+## Setup and import
+
+A new installation has no Organizations or Brands. `portal:import` creates them from a JSON file, and `brand:import` loads products and pages from a folder. Both check everything first and can be run again. Only `database/setup/demo.json` is in the repository; other files there are ignored by Git.
 
 ## Social publishing
 
@@ -121,8 +142,8 @@ A failed post is never repeated automatically, because the network may have publ
 | Shared cache and session store | one-time login values and central logout |
 | More than one PHP worker | Brand sites call the issuer over HTTP during sign-in |
 | Node process | server-side rendering; without it, pages still work in the browser and link previews still have their data |
-| Queue worker | emails and social posts; without it they wait |
-| Scheduler | cancels unpaid orders every hour |
+| Queue worker (`queue` container) | emails and social posts; without it they wait |
+| Scheduler (`scheduler` container) | cancels unpaid orders every hour |
 
 Do not run the application under Octane yet; see [authentication](authentication.md#limits-and-risks).
 

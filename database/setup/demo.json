@@ -1,0 +1,15 @@
+{
+    "organizations": [
+        {
+            "name": "Demo Studio",
+            "owners": ["owner@example.com"],
+            "brands": [
+                {
+                    "name": "Demo Brand",
+                    "tagline": "An example site",
+                    "domains": ["demo.localhost"]
+                }
+            ]
+        }
+    ]
+}

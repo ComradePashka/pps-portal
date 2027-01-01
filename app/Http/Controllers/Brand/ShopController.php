@@ -151,9 +151,7 @@ class ShopController extends BrandController
                 'events' => $order->events->map(fn (OrderEvent $event): array => ['label' => $event->status->label(), 'date' => $event->created_at->toIso8601String()]),
             ],
             'payment' => ! $awaiting ? null : [
-                'label' => $order->paymentMethod?->label,
-                'instructions' => $order->paymentMethod?->instructions,
-                'online' => $order->paymentMethod !== null && $order->paymentMethod->provider !== 'manual',
+                'method' => $order->paymentMethod?->toPublicArray(),
                 'inReview' => $order->payment?->status === PaymentStatus::Review,
                 'until' => $order->expires_at?->toIso8601String(),
             ],

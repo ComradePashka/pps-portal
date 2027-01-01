@@ -11,8 +11,10 @@
 | Identity | One account across all sites, with credentials entered only on the portal | Done |
 | Identity | OIDC from the first release, with the portal as issuer | Done |
 | Identity | Sign out of one site, or everywhere | Done |
-| Identity | Facebook, Apple, Microsoft and GitHub sign-in with safe linking | GitHub works with real credentials (checked by the founder). Facebook needs HTTPS. Apple and Microsoft not tried |
-| Ownership | An Organization owns Brands and can have several owners | Model supports it; no screen to add owners |
+| Identity | Facebook, Apple, Microsoft and GitHub sign-in with safe linking | GitHub and Facebook work with real credentials (checked by the founder). Apple and Microsoft not tried |
+| Ownership | An Organization owns Brands and can have several owners | Done |
+| Ownership | A superadmin manages Organizations; owners manage their Brands and domains | Done |
+| Ownership | Empty installation with one demo Brand; batch creation from a file | Done |
 | Collaboration | Contributors join by invitation and publish without approval | Done; email delivery not checked |
 | Collaboration | Agreement version and acceptance date are recorded | Done |
 | Collaboration | Administrative data is separate between Brands | Done |
@@ -34,6 +36,14 @@
 | Shop | Products with stock, cart and order steps up to delivery or refund, in USD | Done |
 | Shop | Manual payment confirmed by the owner | Done |
 | Shop | PayPal | Built; tested only against simulated responses |
+| Content | Products and pages loaded from a folder | Done as a command; no upload in the admin panel |
+| Crowdfunding | Goals with an amount, notes and benefits; donations with a message; hall of fame | Done |
+| Crowdfunding | Binance, Solana, Telegram Wallet, Payoneer and BCEL with a QR code | Done; the owner confirms each payment |
+| Crowdfunding | Automatic recognition of crypto payments | Later |
+| Crowdfunding | Benefits given automatically, such as virtual items or closed content | Idea; needs a list of benefits and a link between donation and account |
+| Vang Vieng Online | Brand with its own site | Done; text is entered by the founder |
+| Vang Vieng Online | Sign-in from the Unity client | Done on the portal; not tried from Unity |
+| Vang Vieng Online | Release downloads and a hosted web version | Later, when there is a playable demo: downloads from GitHub Releases; web hosting to be decided |
 | Social | Accounts per Brand, with exceptions per section and per item; queue and manual repeat | Done |
 | Social | Facebook Page, Instagram and Telegram | Built; tested only against simulated responses |
 | Business | Booking calendar, customer accounts | Later |

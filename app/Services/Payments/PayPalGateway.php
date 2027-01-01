@@ -32,7 +32,7 @@ class PayPalGateway implements PaymentGateway
             'intent' => 'CAPTURE',
             'purchase_units' => [[
                 'custom_id' => (string) $payment->id,
-                'description' => "{$payment->order->brand->name}, order {$payment->order_id}",
+                'description' => $payment->description(),
                 'amount' => ['currency_code' => $payment->currency, 'value' => Money::decimal($payment->amount_cents)],
             ]],
             'payment_source' => ['paypal' => ['experience_context' => [

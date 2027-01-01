@@ -32,7 +32,7 @@ Statuses for decisions are Proposed, Accepted, Rejected, Superseded and Deprecat
 
 ## New decisions
 
-These follow the founder's instructions of December 2026 and are implemented. Proposed ones contain choices the founder has not reviewed yet.
+These follow the founder's instructions of December 2026 and January 2027 and are implemented. Proposed ones contain choices the founder has not reviewed yet.
 
 | ADR | Decision | Status |
 |---|---|---|
@@ -44,5 +44,7 @@ These follow the founder's instructions of December 2026 and are implemented. Pr
 | [0027](0027-pages-as-clean-html.md) | Pages are stored as cleaned HTML | Proposed |
 | [0028](0028-own-shop.md) | A small shop of our own with replaceable payment providers | Proposed |
 | [0029](0029-social-publishing.md) | Social posts are never repeated automatically | Proposed |
+| [0030](0030-crowdfunding.md) | Simple crowdfunding with payments confirmed by hand | Proposed |
+| [0031](0031-installed-apps.md) | Installed apps sign in as public OIDC clients | Proposed |
 
 Write a separate record only when a decision has real alternatives or consequences worth remembering. For the rest, a row here is enough.

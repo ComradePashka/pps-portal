@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Page extends Model
 {
     /** Top-level addresses that the application itself uses. */
-    public const RESERVED = ['gallery', 'photos', 'artists', 'services', 'shop', 'cart', 'checkout', 'orders', 'forms', 'auth', 'storage', 'build', 'up', 'login', 'logout', 'register', 'oauth', 'api'];
+    public const RESERVED = ['gallery', 'photos', 'artists', 'services', 'shop', 'cart', 'checkout', 'orders', 'support', 'supporters', 'donations', 'forms', 'auth', 'storage', 'build', 'up', 'login', 'logout', 'register', 'oauth', 'api'];
 
     /** @return array<string, string> */
     protected function casts(): array

@@ -40,3 +40,7 @@ public_html/hot
 Homestead.yaml
 Homestead.json
 /.vagrant
+
+# Setup files of one installation; only the demo is shared
+/database/setup/*
+!/database/setup/demo.json

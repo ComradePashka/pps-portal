@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Brand;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Imagick;
 
 /**
@@ -12,6 +13,28 @@ use Imagick;
  */
 class BrandImages
 {
+    /**
+     * A payment QR code. PNG keeps its edges sharp, so phones can read it.
+     */
+    public function storeQr(Brand $brand, UploadedFile $file): string
+    {
+        $image = new Imagick;
+        $image->readImageBlob($file->getContent());
+        $image->setFirstIterator();
+        $image->autoOrient();
+        $image->stripImage();
+
+        if ($image->getImageWidth() > 1000 || $image->getImageHeight() > 1400) {
+            $image->thumbnailImage(1000, 1400, true);
+        }
+
+        $image->setImageFormat('png');
+        $path = "brands/{$brand->id}/qr-".Str::random(20).'.png';
+        Storage::disk(config('portal.media.public_disk'))->put($path, $image->getImageBlob());
+
+        return $path;
+    }
+
     /**
      * @param  'logo'|'favicon'  $kind
      */

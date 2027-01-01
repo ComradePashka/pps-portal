@@ -26,8 +26,12 @@ class RegisterBrandDomain
                 'max:253',
                 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$/',
                 Rule::notIn([config('portal.host')]),
+                'doesnt_end_with:.'.config('portal.host'),
                 Rule::unique('brand_domains', 'host'),
             ],
+        ], [
+            'host.regex' => 'Write only the name, like www.example.com.',
+            'host.doesnt_end_with' => 'Brands do not use subdomains of the portal.',
         ])->validate();
 
         return DB::transaction(function () use ($brand, $host, $primary): BrandDomain {

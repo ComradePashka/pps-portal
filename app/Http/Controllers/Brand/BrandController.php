@@ -58,6 +58,7 @@ abstract class BrandController extends Controller
             ...($brand->services()->published()->exists() ? [['label' => 'Services', 'path' => '/services']] : []),
             ['label' => 'Gallery', 'path' => '/gallery'],
             ...($brand->products()->published()->exists() ? [['label' => 'Shop', 'path' => '/shop']] : []),
+            ...($brand->goals()->open()->exists() || $brand->donations()->listed()->exists() ? [['label' => 'Support us', 'path' => '/support']] : []),
         ];
     }
 

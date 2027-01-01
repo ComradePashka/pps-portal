@@ -7,6 +7,7 @@ const sections: { title: string; items: [path: string, label: string, everyone?:
     { title: 'Content', items: [['media', 'Images', true], ['galleries', 'Galleries'], ['pages', 'Pages', true], ['services', 'Services'], ['forms', 'Forms']] },
     { title: 'Customers', items: [['inquiries', 'Requests'], ['contacts', 'Contacts']] },
     { title: 'Shop', items: [['products', 'Products'], ['orders', 'Orders'], ['shop-settings', 'Payment and delivery']] },
+    { title: 'Crowdfunding', items: [['goals', 'Goals'], ['donations', 'Donations']] },
     { title: 'Social networks', items: [['posts', 'Posts'], ['channels', 'Accounts']] },
     { title: 'Site', items: [['settings', 'Text and style'], ['team', 'Artists']] },
 ];

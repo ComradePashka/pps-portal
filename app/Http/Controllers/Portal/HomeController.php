@@ -36,6 +36,7 @@ class HomeController extends Controller
                         ->where('role', OrganizationRole::Owner)))
                 ->orderBy('name')
                 ->get(['name', 'slug']),
+            'managesOrganizations' => $user !== null && ($user->is_superadmin || $user->organizationMemberships()->where('role', OrganizationRole::Owner)->exists()),
             'account' => $user === null ? null : [
                 'email' => $user->email,
                 'verified' => $user->hasVerifiedEmail(),
