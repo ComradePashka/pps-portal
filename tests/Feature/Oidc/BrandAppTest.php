@@ -7,11 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\BrandWorkspace;
 use Tests\TestCase;
 
 /**
- * A desktop or phone game that signs in with the system browser.
+ * A game for desktop, phones or the web that signs in without a secret.
  */
 class BrandAppTest extends TestCase
 {
@@ -30,14 +31,17 @@ class BrandAppTest extends TestCase
         ]));
     }
 
-    public function test_an_app_signs_in_without_a_secret_on_any_local_port(): void
+    /** Desktop on any local port, a phone, and a web build on the Brand's site. */
+    #[TestWith(['http://127.0.0.1:53187/callback'])]
+    #[TestWith(['com.example.game:/callback'])]
+    #[TestWith([self::SITE.'/play/callback'])]
+    public function test_an_app_signs_in_without_a_secret(string $redirect): void
     {
-        $this->register("http://127.0.0.1/callback\ncom.example.game:/callback")->assertSessionHasNoErrors();
+        $this->register("http://127.0.0.1/callback\ncom.example.game:/callback\n".self::SITE.'/play/callback')->assertSessionHasNoErrors();
         $app = $this->brand->apps()->firstOrFail();
         $this->assertNull($app->secret);
         $player = User::factory()->create();
         $verifier = Str::random(64);
-        $redirect = 'http://127.0.0.1:53187/callback';
 
         // The person decides, because another program could pretend to be this app.
         $page = $this->authorizeApp($app, $player, $verifier, $redirect)->assertOk()->viewData('page');
@@ -55,9 +59,26 @@ class BrandAppTest extends TestCase
         $this->post(self::PORTAL.'/oauth/token', ['grant_type' => 'refresh_token', 'client_id' => $app->id, 'refresh_token' => $tokens['refresh_token']])->assertOk();
     }
 
+    public function test_a_web_build_may_call_the_portal_from_its_own_site_without_cookies(): void
+    {
+        $from = ['HTTP_ORIGIN' => self::SITE];
+
+        foreach (['/.well-known/openid-configuration', '/.well-known/jwks.json'] as $path) {
+            $this->call('GET', self::PORTAL.$path, server: $from)->assertOk()->assertHeader('Access-Control-Allow-Origin', '*');
+        }
+
+        $this->call('POST', self::PORTAL.'/oauth/token', server: $from)->assertHeader('Access-Control-Allow-Origin', '*');
+        $this->call('OPTIONS', self::PORTAL.'/oauth/userinfo', server: [...$from, 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET', 'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization'])
+            ->assertNoContent()->assertHeader('Access-Control-Allow-Origin', '*')->assertHeaderMissing('Access-Control-Allow-Credentials');
+
+        foreach (['/', '/oauth/authorize', '/login'] as $path) {
+            $this->call('GET', self::PORTAL.$path, server: $from)->assertHeaderMissing('Access-Control-Allow-Origin');
+        }
+    }
+
     public function test_unsafe_or_unregistered_return_addresses_are_refused(): void
     {
-        foreach (['http://example.com/callback', 'javascript:alert(1)', 'http://localhost/callback', 'http://127.0.0.1.evil.com/x', 'game:/callback'] as $redirect) {
+        foreach (['http://example.com/callback', 'javascript:alert(1)', 'http://localhost/callback', 'http://127.0.0.1.evil.com/x', 'game:/callback', self::SITE.'.evil.com/x', 'http://super-ninja.localhost/x'] as $redirect) {
             $this->register($redirect)->assertSessionHasErrors('redirects');
         }
 

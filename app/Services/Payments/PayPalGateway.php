@@ -11,8 +11,8 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * PayPal Orders v2. Money is collected only when the customer returns to the
- * site, so an abandoned payment page never charges anyone.
+ * PayPal Orders v2. Money is collected once the customer has approved it: when
+ * they return to the site, or else by `payments:check`.
  */
 class PayPalGateway implements PaymentGateway
 {
@@ -51,6 +51,11 @@ class PayPalGateway implements PaymentGateway
         $payment->update(['reference' => $order['id']]);
 
         return $link['href'];
+    }
+
+    public function checksItself(): bool
+    {
+        return true;
     }
 
     public function check(Payment $payment, bool $capture): PaymentResult

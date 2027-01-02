@@ -1,6 +1,6 @@
 # 0027: Pages are stored as cleaned HTML
 
-**Status:** Proposed. **Type:** Decision.
+**Status:** Accepted. **Type:** Decision.
 
 **Context.** Owners need pages with text, images and videos, and want to edit HTML directly. Artists can edit pages too, so page text cannot be trusted.
 

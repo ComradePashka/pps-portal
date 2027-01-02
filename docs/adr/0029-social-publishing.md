@@ -1,6 +1,6 @@
 # 0029: Social posts are never repeated automatically
 
-**Status:** Proposed. **Type:** Decision. Builds on 0012, 0013 and 0014.
+**Status:** Accepted. **Type:** Decision. Builds on 0012, 0013 and 0014.
 
 **Context.** Each Brand uses different networks, and publishing can fail after the network has already accepted the post.
 

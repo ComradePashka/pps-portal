@@ -38,14 +38,14 @@ class DonationNotification extends Notification implements ShouldQueue
         $amount = Money::format($this->donation->payment->amount_cents);
 
         if ($this->forOwner) {
-            return (new MailMessage)
+            return (new BrandMailMessage($brand))
                 ->subject("{$brand->name}: {$amount} for {$goal->title}, ".($this->received ? 'received' : 'announced'))
                 ->line("{$this->donation->name}, {$this->donation->email}")
                 ->line($this->donation->message ?? 'No message.')
                 ->action('See donations', route('admin.donations.index', $brand));
         }
 
-        return (new MailMessage)
+        return (new BrandMailMessage($brand))
             ->subject($this->received ? "Thank you for supporting {$brand->name}" : "{$brand->name}: how to send your support")
             ->line($this->received ? "We have received {$amount} for “{$goal->title}”. Thank you!" : "You want to give {$amount} for “{$goal->title}”. The payment details are on your page.")
             ->action('Open your page', $this->donation->url());

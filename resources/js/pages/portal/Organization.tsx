@@ -174,7 +174,7 @@ function BrandSection({ brand, base, issuer }: { brand: Brand; base: string; iss
                         {({ errors, processing }) => (
                             <>
                                 <Field label="App name" name="name" required help="People see it when they sign in." error={errors.name} />
-                                <TextArea label="Return addresses, one per line" name="redirects" rows={2} defaultValue="http://127.0.0.1/callback" required help="Desktop: http://127.0.0.1/callback, on any port. Phones: a private scheme such as com.example.game:/callback." error={errors.redirects} />
+                                <TextArea label="Return addresses, one per line" name="redirects" rows={2} defaultValue="http://127.0.0.1/callback" required help="Desktop: http://127.0.0.1/callback, on any port. Phones: a private scheme such as com.example.game:/callback. Web: the full https address of the page that receives the answer." error={errors.redirects} />
                                 <Button secondary disabled={processing}>
                                     Add app
                                 </Button>

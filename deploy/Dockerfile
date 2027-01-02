@@ -30,6 +30,8 @@ CMD ["node", "bootstrap/ssr/app.js"]
 
 FROM php AS app
 ENV VIEW_COMPILED_PATH=/tmp/views XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
+# Large photos use the disk beyond this, or one 24-megapixel photo would need 400 MB of memory.
+ENV MAGICK_MEMORY_LIMIT=128MiB MAGICK_MAP_LIMIT=128MiB
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY deploy/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

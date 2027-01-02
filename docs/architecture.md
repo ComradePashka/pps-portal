@@ -117,7 +117,7 @@ The owner is the default manager of every Brand in the Organization. A separate 
 
 An order goes from waiting for payment to paid, being prepared, sent and completed. It can also be cancelled or refunded. Stock is taken when the order is placed and returned when it is cancelled. Unpaid orders are cancelled after `SHOP_UNPAID_ORDER_HOURS`.
 
-Payment providers implement `PaymentGateway`. There are two: manual payment, which the owner confirms, and PayPal. Manual methods can show an account number or wallet address, a network and a QR code; BCEL, Binance, Solana, Telegram Wallet and Payoneer are starting values of this kind. PayPal payments are captured when the customer returns to the site; there is no webhook yet.
+Payment providers implement `PaymentGateway`. There are two: manual payment, which the owner confirms, and PayPal. Manual methods can show an account number or wallet address, a network and a QR code; BCEL, Binance, Solana, Telegram Wallet and Payoneer are starting values of this kind. Orders and donations share the methods and adapters. PayPal payments are collected when the customer returns to the site, or else by `payments:check`, which runs every five minutes.
 
 ## Crowdfunding
 
@@ -143,7 +143,7 @@ A failed post is never repeated automatically, because the network may have publ
 | More than one PHP worker | Brand sites call the issuer over HTTP during sign-in |
 | Node process | server-side rendering; without it, pages still work in the browser and link previews still have their data |
 | Queue worker (`queue` container) | emails and social posts; without it they wait |
-| Scheduler (`scheduler` container) | cancels unpaid orders every hour |
+| Scheduler (`scheduler` container) | checks online payments every 5 minutes, cancels unpaid orders every hour |
 
 Do not run the application under Octane yet; see [authentication](authentication.md#limits-and-risks).
 

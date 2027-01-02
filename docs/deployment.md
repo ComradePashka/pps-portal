@@ -24,7 +24,7 @@ Deploying is off until `DEPLOY_ENABLED` is set, as described below. Pull request
 
 ## Prepare the server, once
 
-1. Create a server with Ubuntu LTS, at least 2 GB of memory and your SSH key. Allow only ports 22, 80 and 443 in the provider's firewall.
+1. Create a server with Ubuntu LTS, an x86 processor, at least 1 GB of memory and 25 GB of disk, and your SSH key. The containers use about 150 to 300 MB; with 1 GB, also [add swap](https://help.ubuntu.com/community/SwapFaq) of 1 GB for busy moments. Allow only ports 22, 80 and 443 in the provider's firewall.
 2. Point the domains at it with an A record for each name: `pavelsokolov.app` and `junglefairiesvangvieng.com`. In Cloudflare choose **DNS only** (grey cloud). Otherwise the server cannot get its certificates.
 3. Install [Docker Engine](https://docs.docker.com/engine/install/ubuntu/) with the Compose plugin. Use a normal user in the `docker` group whose ID is 1000 (check with `id -u`), because the containers write files as that user.
 4. Create the folder and the settings. Copy the contents of [.env.production.example](../.env.production.example) into the file, and fill in `ACME_EMAIL`, `DB_PASSWORD` and `APP_KEY`:
@@ -118,7 +118,20 @@ Add a domain in the portal under Organizations and point its A record at the ser
 
 ## Email
 
-`MAIL_MAILER=log` sends nothing. Choose an email service with SMTP on port 2525, since many hosts block the usual ports. Confirm the domain there, fill in `MAIL_*`, set `MAIL_MAILER=smtp` and run `docker compose up -d`.
+**Sending** goes through [Resend](https://resend.com/docs/send-with-smtp) over ordinary SMTP, so another service needs only other `MAIL_*` values. The free plan allows [3,000 emails a month, 100 a day and three domains](https://resend.com/pricing).
+
+1. In Resend, add the domain `pavelsokolov.app` and copy the DNS records it shows to Cloudflare, as "DNS only". Wait until the domain is verified.
+2. In Cloudflare, add a TXT record named `_dmarc` with the value `v=DMARC1; p=none;`.
+3. Create an API key that may only send, and only from this domain. Put it in `MAIL_PASSWORD`.
+4. Set `MAIL_MAILER=smtp` and run `docker compose up -d`.
+
+To test from your computer, put the same values in the local `.env` but **keep `MAIL_MAILER=log`**. Otherwise the local site would email made-up addresses, and returned emails harm the domain's reputation. This sends one email:
+
+```sh
+./vendor/bin/sail artisan tinker --execute 'Illuminate\Support\Facades\Mail::mailer("smtp")->raw("It works.", fn ($m) => $m->to("YOUR_EMAIL")->subject("Test"));'
+```
+
+**Receiving** uses Cloudflare Email Routing, which forwards an address such as `hello@pavelsokolov.app` to your own inbox [without charge](https://developers.cloudflare.com/email-service/platform/pricing/). Replies [come from your own address](https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/).
 
 ## Sign-in providers and social networks
 

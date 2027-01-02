@@ -101,17 +101,23 @@ Apple needs a paid Developer Program membership and a [real domain: no localhost
 | Microsoft | None. LinkedIn belongs to Microsoft but has its own developer platform and would need its own adapter. |
 | Apple | None. |
 
-## Games and other installed apps
+## Games and other apps
 
-A Unity game signs people in with the same portal account. An owner registers it under Organizations, in "Games and apps that sign in here". It gets a client ID but no secret, because anyone can read a secret from an installed program.
+A Unity game signs people in with the same portal account. An owner registers it under Organizations, in "Games and apps that sign in here". It gets a client ID but no secret, because anyone can read a secret from a program or a web page. All versions of a game use the same steps and can share one client ID; only the way back differs:
 
-1. Listen on `http://127.0.0.1:{free port}/callback`. Register the address without the port. On phones, register a private scheme such as `com.example.game:/callback`.
-2. Create random `state`, `nonce` and `code_verifier` values, and open the system browser at `{issuer}/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope=openid profile email`, `state`, `nonce`, `code_challenge` and `code_challenge_method=S256`. All are required.
-3. Check `state` in the answer. Post `grant_type=authorization_code`, `client_id`, `redirect_uri`, `code` and `code_verifier` to `{issuer}/oauth/token`.
-4. Verify the ID token with the keys from `{issuer}/.well-known/openid-configuration`, including `nonce`. Its `sub` is the player's permanent ID.
-5. The access token lasts 15 minutes and the refresh token one hour. Each refresh gives a new refresh token.
+| Version | Return address to register | How the game gets the answer |
+|---|---|---|
+| Desktop | `http://127.0.0.1/callback`, without the port | listens on a free port and opens the system browser with that port in the address |
+| Phone | a private scheme such as `com.example.game:/callback` | opens the system browser; the system starts the game again with the address |
+| Web | a page on the game's site, such as `https://vangvieng.example/play/callback` | sends the page itself to the portal, and keeps `state`, `nonce` and `code_verifier` in `sessionStorage` until it comes back |
 
-Do not show the sign-in page inside the game; Google and others block that, and players cannot see whose page it is. The game server must check tokens itself and never trust a player ID sent by the game. A web build on a Brand site should use that site's own sign-in; this is not built yet.
+
+1. Create random `state`, `nonce` and `code_verifier` values, and open `{issuer}/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope=openid profile email`, `state`, `nonce`, `code_challenge` and `code_challenge_method=S256`. All are required.
+2. Check `state` in the answer. Post `grant_type=authorization_code`, `client_id`, `redirect_uri`, `code` and `code_verifier` to `{issuer}/oauth/token`.
+3. Verify the ID token with the keys from `{issuer}/.well-known/openid-configuration`, including `nonce`. Its `sub` is the player's permanent ID.
+4. The access token lasts 15 minutes and the refresh token one hour. Each refresh gives a new refresh token.
+
+Do not show the sign-in page inside the game; Google and others block that, and players cannot see whose page it is. The game server must check tokens itself and never trust a player ID sent by the game. A web build may call the token, user and key addresses from its own site. In development, `http` is accepted for the Brand's own local address.
 
 ## Library choice
 

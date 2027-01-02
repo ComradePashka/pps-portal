@@ -27,7 +27,7 @@ class NewInquiryNotification extends Notification implements ShouldQueue
     {
         $sender = $this->inquiry->sender;
 
-        return (new MailMessage)
+        return (new BrandMailMessage($this->inquiry->brand))
             ->subject("{$this->inquiry->brand->name}: new request for {$this->inquiry->subject}")
             ->line("From {$sender['name']}, ".implode(', ', array_filter([$sender['email'], $sender['phone']])))
             ->action('Open the request', route('admin.inquiries.show', [$this->inquiry->brand, $this->inquiry]));

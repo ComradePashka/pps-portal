@@ -35,7 +35,7 @@ class InvitationController extends Controller
         ]);
 
         Notification::route('mail', $email)->notify(
-            new BrandInvitationNotification($brand->name, route('invitations.show', $token)),
+            new BrandInvitationNotification($brand, route('invitations.show', $token)),
         );
 
         return back()->with('status', "Invitation sent to {$email}.");

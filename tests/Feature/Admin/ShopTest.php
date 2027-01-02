@@ -192,6 +192,35 @@ class ShopTest extends TestCase
         $this->assertSame(OrderStatus::Refunded, $order->fresh()->status);
     }
 
+    public function test_a_paypal_payment_is_collected_when_the_customer_never_returns(): void
+    {
+        [$product, $method] = $this->paypal();
+        $this->fakePayPal();
+        $order = $this->checkout([$product->id => 1], 2550, ['payment' => $method->id]);
+
+        $this->artisan('payments:check')->assertSuccessful();
+        $this->artisan('payments:check')->assertSuccessful();
+
+        $this->assertSame([OrderStatus::Paid, 'CAP-1'], [$order->fresh()->status, $order->payment()->sole()->capture_reference]);
+        $this->assertCount(1, Http::recorded(fn (Request $request): bool => str_ends_with($request->url(), '/capture')));
+    }
+
+    public function test_the_payment_check_leaves_unapproved_and_manual_payments_alone(): void
+    {
+        [$product, $method] = $this->paypal();
+        $this->fakePayPal('CREATED');
+        $order = $this->checkout([$product->id => 1], 2550, ['payment' => $method->id]);
+
+        $this->artisan('payments:check')->assertSuccessful();
+        $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
+        $this->assertCount(0, Http::recorded(fn (Request $request): bool => str_ends_with($request->url(), '/capture')));
+
+        $order->payment()->sole()->update(['provider' => 'manual']);
+        $asked = count(Http::recorded());
+        $this->artisan('payments:check')->assertSuccessful();
+        $this->assertCount($asked, Http::recorded());
+    }
+
     public function test_an_unfinished_wrong_or_delayed_paypal_payment_does_not_mark_the_order_paid(): void
     {
         [$product, $method] = $this->paypal();

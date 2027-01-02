@@ -34,15 +34,15 @@
 | Business | Services, optionally with a request form | Done |
 | Business | Forms built in the admin panel; requests and contacts kept in our database | Done; email delivery not checked |
 | Shop | Products with stock, cart and order steps up to delivery or refund, in USD | Done |
-| Shop | Manual payment confirmed by the owner | Done |
-| Shop | PayPal | Built; tested only against simulated responses |
+| Shop, crowdfunding | Manual payment confirmed by the owner | Done |
+| Shop, crowdfunding | PayPal, completed even if the customer does not return | Built; tested only against simulated responses |
 | Content | Products and pages loaded from a folder | Done as a command; no upload in the admin panel |
 | Crowdfunding | Goals with an amount, notes and benefits; donations with a message; hall of fame | Done |
-| Crowdfunding | Binance, Solana, Telegram Wallet, Payoneer and BCEL with a QR code | Done; the owner confirms each payment |
-| Crowdfunding | Automatic recognition of crypto payments | Later |
+| Shop, crowdfunding | Binance, Solana, Telegram Wallet, Payoneer and BCEL with a QR code | Done; the owner confirms each payment |
+| Shop, crowdfunding | Automatic check of crypto payments | Later; network to be decided |
 | Crowdfunding | Benefits given automatically, such as virtual items or closed content | Idea; needs a list of benefits and a link between donation and account |
 | Vang Vieng Online | Brand with its own site | Done; text is entered by the founder |
-| Vang Vieng Online | Sign-in from the Unity client | Done on the portal; not tried from Unity |
+| Vang Vieng Online | Sign-in from the Unity client on desktop, phones and the web | Done on the portal; the Unity part is not written yet |
 | Vang Vieng Online | Release downloads and a hosted web version | Later, when there is a playable demo: downloads from GitHub Releases; web hosting to be decided |
 | Social | Accounts per Brand, with exceptions per section and per item; queue and manual repeat | Done |
 | Social | Facebook Page, Instagram and Telegram | Built; tested only against simulated responses |

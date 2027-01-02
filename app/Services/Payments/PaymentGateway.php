@@ -28,6 +28,12 @@ interface PaymentGateway
     public function start(Payment $payment, string $returnUrl, string $cancelUrl): ?string;
 
     /**
+     * Whether check() can find out by itself that the money arrived. Otherwise
+     * the owner confirms it.
+     */
+    public function checksItself(): bool;
+
+    /**
      * Ask the provider about the payment, and collect it when $capture is set and
      * the customer has approved it.
      *

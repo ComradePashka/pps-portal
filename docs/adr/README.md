@@ -37,15 +37,15 @@ These follow the founder's instructions of December 2026 and January 2027 and ar
 | ADR | Decision | Status |
 |---|---|---|
 | [0022](0022-organization-as-workspace.md) | Organization is a creator's workspace | Accepted |
-| [0023](0023-portal-as-oidc-issuer.md) | The portal is the OIDC issuer from the first release | Accepted; library choice awaits founder review |
+| [0023](0023-portal-as-oidc-issuer.md) | The portal is the OIDC issuer from the first release | Accepted |
 | [0024](0024-reusable-media.md) | Media is separate from the Brands that use it | Accepted |
 | [0025](0025-contributor-publishing-and-departure.md) | Contributors publish directly and keep control when they leave | Accepted |
 | [0026](0026-inertia-and-server-rendering.md) | Inertia everywhere, server rendering for Brand pages | Accepted |
-| [0027](0027-pages-as-clean-html.md) | Pages are stored as cleaned HTML | Proposed |
-| [0028](0028-own-shop.md) | A small shop of our own with replaceable payment providers | Proposed |
-| [0029](0029-social-publishing.md) | Social posts are never repeated automatically | Proposed |
-| [0030](0030-crowdfunding.md) | Simple crowdfunding with payments confirmed by hand | Proposed |
-| [0031](0031-installed-apps.md) | Installed apps sign in as public OIDC clients | Proposed |
+| [0027](0027-pages-as-clean-html.md) | Pages are stored as cleaned HTML | Accepted |
+| [0028](0028-own-shop.md) | A small shop of our own with replaceable payment providers | Accepted |
+| [0029](0029-social-publishing.md) | Social posts are never repeated automatically | Accepted |
+| [0030](0030-crowdfunding.md) | Simple crowdfunding with the shop's payment methods | Accepted |
+| [0031](0031-installed-apps.md) | Games and apps sign in as public OIDC clients | Accepted |
 | [0032](0032-single-server-deployment.md) | One server with Docker Compose and FrankenPHP | Proposed |
 
 Write a separate record only when a decision has real alternatives or consequences worth remembering. For the rest, a row here is enough.

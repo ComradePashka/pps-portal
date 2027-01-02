@@ -25,6 +25,11 @@ class ManualGateway implements PaymentGateway
         return null;
     }
 
+    public function checksItself(): bool
+    {
+        return false;
+    }
+
     public function check(Payment $payment, bool $capture): PaymentResult
     {
         return new PaymentResult($payment->status);

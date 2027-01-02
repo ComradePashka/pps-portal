@@ -34,7 +34,7 @@ class OrderNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $order = $this->order;
-        $mail = (new MailMessage)
+        $mail = (new BrandMailMessage($order->brand))
             ->subject("{$order->brand->name}: order {$order->id}, {$this->status}")
             ->line("Status: {$this->status}.");
 

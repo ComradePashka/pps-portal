@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\BrandWorkspace;
 use Tests\TestCase;
 
@@ -104,7 +105,9 @@ class FundingTest extends TestCase
         $this->assertSame(0, Donation::query()->count());
     }
 
-    public function test_a_paypal_donation_is_collected_on_return_and_can_be_returned(): void
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_paypal_donation_is_collected_and_can_be_returned(bool $customerReturns): void
     {
         Http::preventStrayRequests();
         $this->goal();
@@ -120,7 +123,9 @@ class FundingTest extends TestCase
 
         $this->give(['payment' => $this->brand->paymentMethods()->firstOrFail()->id])->assertRedirect('https://paypal.test/pay');
         $donation = Donation::query()->firstOrFail();
-        $this->visitor()->get(self::SITE."/donations/{$donation->token}/paid")->assertRedirect("/donations/{$donation->token}");
+        $customerReturns
+            ? $this->visitor()->get(self::SITE."/donations/{$donation->token}/paid")->assertRedirect("/donations/{$donation->token}")
+            : $this->artisan('payments:check')->assertSuccessful();
         $this->assertSame(PaymentStatus::Paid, $donation->payment()->first()->status);
 
         $this->act($donation, 'refund')->assertSessionHas('status');
