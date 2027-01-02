@@ -1,6 +1,7 @@
 import { Form, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout, { Panel, useWorkspace } from '../../../components/AdminLayout';
+import CredentialFields from '../../../components/CredentialFields';
 import { Button, Checkbox, Field, Select, TextArea } from '../../../components/Fields';
 
 type Shipping = { name: string; price: string; needs_address: boolean };
@@ -83,9 +84,7 @@ function MethodForm({ method, provider, preset }: { method: Method | null; provi
                             <Field label="QR code image" name="qr" type="file" accept="image/jpeg,image/png,image/webp" help="Save it from your bank or wallet app, then scan it once on the site to check it." error={errors.qr} />
                         </>
                     )}
-                    {Object.entries(provider.fields).map(([key, label]) => (
-                        <Field key={key} label={label} name={`credentials[${key}]`} type={/secret|token/.test(key) ? 'password' : 'text'} autoComplete="off" required={!method} placeholder={method ? 'saved, leave empty to keep' : undefined} error={errors[`credentials.${key}`]} />
-                    ))}
+                    <CredentialFields fields={provider.fields} saved={method !== null} errors={errors} />
                     <Checkbox name="is_active" value="1" defaultChecked={method?.is_active ?? true} label="Offer it to customers" />
                     <Button disabled={processing}>{method ? 'Save' : 'Add'}</Button>
                 </>

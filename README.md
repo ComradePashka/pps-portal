@@ -5,6 +5,7 @@ One Laravel application: a portal with accounts and an admin panel, and independ
 - [Architecture and domain model](docs/architecture.md)
 - [Authentication](docs/authentication.md)
 - [Requirements](docs/requirements.md)
+- [Deployment](docs/deployment.md)
 - [Architecture decisions](docs/adr/README.md)
 
 ## Local setup

@@ -11,7 +11,7 @@
 | Identity | One account across all sites, with credentials entered only on the portal | Done |
 | Identity | OIDC from the first release, with the portal as issuer | Done |
 | Identity | Sign out of one site, or everywhere | Done |
-| Identity | Facebook, Apple, Microsoft and GitHub sign-in with safe linking | GitHub and Facebook work with real credentials (checked by the founder). Apple and Microsoft not tried |
+| Identity | Facebook, Apple, Microsoft and GitHub sign-in with safe linking | GitHub works with real credentials. Facebook is ready for a first try with real credentials; Apple and Microsoft are postponed |
 | Ownership | An Organization owns Brands and can have several owners | Done |
 | Ownership | A superadmin manages Organizations; owners manage their Brands and domains | Done |
 | Ownership | Empty installation with one demo Brand; batch creation from a file | Done |

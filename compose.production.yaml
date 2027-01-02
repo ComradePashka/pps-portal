@@ -1,0 +1,88 @@
+# Production. compose.yaml is for development. See docs/deployment.md.
+name: pps-production
+
+x-service: &service
+    restart: unless-stopped
+    logging:
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: '5'
+
+x-app: &app
+    <<: *service
+    image: 'ghcr.io/comradepashka/pps-portal/app:${IMAGE_TAG:?Set by deploy/deploy.sh}'
+    init: true
+    env_file: .env
+    volumes:
+        - './data/storage:/app/storage'
+    depends_on:
+        pgsql:
+            condition: service_healthy
+
+services:
+    web:
+        <<: *app
+        ports:
+            - '80:80'
+            - '443:443'
+            - '443:443/udp'
+        volumes:
+            - './data/storage:/app/storage'
+            - 'certificates:/data'
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://127.0.0.1:8081/up']
+            start_period: 30s
+            start_interval: 2s
+    queue:
+        <<: *app
+        command: php artisan queue:work --max-time=3600
+        stop_grace_period: 60s
+        healthcheck:
+            disable: true
+    scheduler:
+        <<: *app
+        command: php artisan schedule:work
+        healthcheck:
+            disable: true
+    ssr:
+        <<: *service
+        image: 'ghcr.io/comradepashka/pps-portal/ssr:${IMAGE_TAG}'
+        init: true
+    pgsql:
+        <<: *service
+        image: 'postgres:18-alpine'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE}'
+            POSTGRES_USER: '${DB_USERNAME}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:?Set DB_PASSWORD in .env}'
+        volumes:
+            - 'database:/var/lib/postgresql'
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -q -h 127.0.0.1 -d "$$POSTGRES_DB" -U "$$POSTGRES_USER"']
+            start_period: 30s
+            start_interval: 1s
+    backup:
+        <<: *service
+        image: 'postgres:18-alpine'
+        init: true
+        user: '1000:1000'
+        entrypoint: ['/deploy/backup']
+        environment:
+            PGHOST: pgsql
+            PGDATABASE: '${DB_DATABASE}'
+            PGUSER: '${DB_USERNAME}'
+            PGPASSWORD: '${DB_PASSWORD}'
+        volumes:
+            - './deploy:/deploy:ro'
+            - './data/backups:/backups'
+        healthcheck:
+            test: ['CMD-SHELL', 'test -n "$$(find /backups -name "*.dump" -mmin -1500)"']
+            start_period: 60s
+            start_interval: 5s
+        depends_on:
+            pgsql:
+                condition: service_healthy
+volumes:
+    certificates:
+    database:

@@ -18,7 +18,7 @@ class ResolveSite
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('up')) {
+        if ($request->is('up', 'internal/certificate')) {
             return $next($request);
         }
 

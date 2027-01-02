@@ -1,0 +1,24 @@
+#!/bin/sh
+# Daily copies of the database in /backups, kept for 14 days. "backup now" makes one and stops.
+set -eu
+
+copy() {
+    name="/backups/$(date -u +%Y-%m-%d-%H%M%S).dump"
+    pg_dump --format=custom --no-owner --file="$name.part"
+    pg_restore --list "$name.part" > /dev/null
+    mv "$name.part" "$name"
+    find /backups -name '*.dump' -mtime +14 -delete
+    echo "Saved $name"
+}
+
+if [ "${1:-}" = now ]; then
+    copy
+    exit
+fi
+
+while true; do
+    if [ -z "$(find /backups -name '*.dump' -mmin -1430)" ]; then
+        copy || echo "Backup failed" >&2
+    fi
+    sleep 600
+done

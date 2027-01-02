@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout, { Panel, useWorkspace } from '../../../components/AdminLayout';
 import DeleteButton from '../../../components/DeleteButton';
+import CredentialFields from '../../../components/CredentialFields';
 import { Button, Checkbox, Field, Select } from '../../../components/Fields';
 
 export type Channel = { id: number; network: string; name: string; is_default: boolean; label: string };
@@ -68,9 +69,7 @@ function ChannelForm({ channel, network }: { channel: Channel | null; network: N
                 <>
                     {!channel && <input type="hidden" name="network" value={network.key} />}
                     <Field label="Name for yourself" name="name" defaultValue={channel?.name} required error={errors.name} />
-                    {Object.entries(network.fields).map(([key, label]) => (
-                        <Field key={key} label={label} name={`credentials[${key}]`} type={key.includes('token') ? 'password' : 'text'} autoComplete="off" required={!channel} placeholder={channel ? 'saved, leave empty to keep' : undefined} error={errors[`credentials.${key}`]} />
-                    ))}
+                    <CredentialFields fields={network.fields} saved={channel !== null} errors={errors} />
                     <Checkbox name="is_default" value="1" defaultChecked={channel?.is_default ?? true} label="Use for everything on this Brand by default" />
                     <Button disabled={processing}>{channel ? 'Save account' : 'Add account'}</Button>
                 </>

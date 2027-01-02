@@ -46,5 +46,6 @@ These follow the founder's instructions of December 2026 and January 2027 and ar
 | [0029](0029-social-publishing.md) | Social posts are never repeated automatically | Proposed |
 | [0030](0030-crowdfunding.md) | Simple crowdfunding with payments confirmed by hand | Proposed |
 | [0031](0031-installed-apps.md) | Installed apps sign in as public OIDC clients | Proposed |
+| [0032](0032-single-server-deployment.md) | One server with Docker Compose and FrankenPHP | Proposed |
 
 Write a separate record only when a decision has real alternatives or consequences worth remembering. For the rest, a row here is enough.

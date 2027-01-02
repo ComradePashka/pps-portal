@@ -32,7 +32,7 @@ Email with password works now. Facebook, Apple, Microsoft and GitHub are impleme
 
 ## Setting up providers
 
-There are two kinds of keys. They can come from the same Meta app, but the application never mixes them.
+There are two kinds of keys. The application never mixes them. For Meta, use two apps: one for sign-in and one for publishing.
 
 | | Sign-in | Publishing |
 |---|---|---|
@@ -52,12 +52,12 @@ The return address is always `{APP_URL}/auth/social/{provider}/callback`. It mus
 
 ### Facebook sign-in
 
-1. In the [app dashboard](https://developers.facebook.com/apps/), create an app and add the use case for signing in with Facebook. Add the `email` permission to it.
+1. In the [app dashboard](https://developers.facebook.com/apps/), create an app with the use case "Authenticate and request data from users with Facebook Login" and add the `email` permission to it. An app made for managing Pages has Facebook Login for Business instead, which [does not allow a sign-in that asks only for name and email](https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business) and cannot be switched back. Facebook then says "This app needs at least one supported permission".
 2. Add the return address under the login settings, as a valid OAuth redirect URI.
 3. Copy the App ID and App Secret from the basic settings to `FACEBOOK_CLIENT_ID` and `FACEBOOK_CLIENT_SECRET`.
 4. In production, switch the app to Live. Until then only people with a role in the app can sign in.
 
-Facebook may refuse the local address `http://portal.localhost` with "HTTPS is required for all redirect URLs". Meta [allows plain `http` only for localhost addresses, in development mode](https://developers.facebook.com/blog/post/2018/06/08/enforce-https-facebook-login/). If "Enforce HTTPS" cannot be turned off in the login settings, set up Facebook sign-in on the public HTTPS address instead. Publishing to a Page does not use this address.
+**In development**, Facebook refuses `http://portal.localhost` with "HTTPS is required for all redirect URLs", but accepts `http://localhost` while the app is in development mode. Leave the redirect list empty and set `FACEBOOK_REDIRECT_URI=http://localhost/auth/social/facebook/callback` in `.env`. The portal then receives the answer there and passes it to its own address; this is switched off in production. Leave the variable out in production, so that the normal return address is used.
 
 ### Microsoft
 

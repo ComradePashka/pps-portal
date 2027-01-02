@@ -149,6 +149,17 @@ class SocialSignInTest extends TestCase
             ->assertRedirect(self::PORTAL.'/auth/social/apple/callback?code=c&state=s');
     }
 
+    public function test_facebooks_local_answer_is_passed_to_the_portal_only_in_development(): void
+    {
+        $answer = 'http://localhost/auth/social/facebook/callback?code=c&state=s&next=https://evil.example';
+
+        $this->browser()->get($answer)->assertRedirect(self::PORTAL.'/auth/social/facebook/callback?code=c&state=s');
+        $this->browser()->get('http://localhost/auth/social/github/callback?code=c&state=s')->assertNotFound();
+
+        $this->app['env'] = 'production';
+        $this->browser()->get($answer)->assertNotFound();
+    }
+
     public function test_an_unconfigured_provider_is_not_offered(): void
     {
         config(['services.github.client_id' => null]);
